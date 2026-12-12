@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXIT DOOR — the Solana long-tail liquidity audit</title>
+<meta name="description" content="Market cap is a headline. Liquidity is the truth. An audit of how much of Solana's long tail could actually be sold, built on CoinGecko API data.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="door" aria-hidden="true"></span> EXIT&nbsp;DOOR</div>
+  <nav>
+    <a href="#findings">Findings</a><a href="#map">The map</a><a href="#board">The board</a><a href="#method">Method</a>
+  </nav>
+  <div class="stamp" id="stamp"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">Solana long tail · liquidity audit · CoinGecko API</p>
+    <h1>Market cap is a headline.<br><em>Liquidity is the truth.</em></h1>
+    <p class="lede" id="lede"></p>
+    <div class="stats" id="stats"></div>
+
+    <div class="controls" aria-label="Model assumptions">
+      <div class="control">
+        <label for="participation">You may take <strong id="participationOut"></strong> of each day's volume</label>
+        <input id="participation" type="range" min="2" max="40" step="1" value="10">
+        <small>10% is the institutional rule of thumb for selling without becoming the price.</small>
+      </div>
+      <div class="control">
+        <label for="horizon">You have <strong id="horizonOut"></strong> to get out</label>
+        <input id="horizon" type="range" min="1" max="180" step="1" value="30">
+        <small>Everything that does not fit through the door in this window is paper.</small>
+      </div>
+      <div class="control">
+        <label for="position">Your position is <strong id="positionOut"></strong></label>
+        <input id="position" type="range" min="3" max="6" step="0.1" value="4">
+        <small>The number a holder actually feels: days to exit, per token.</small>
+      </div>
+    </div>
+    <p class="honest">Every assumption is a slider, on purpose. Drag them to the most generous settings you can defend and see how much of the conclusion survives.</p>
+  </section>
+
+  <section id="tiers">
+    <h2>Five doors</h2>
+    <p class="sub">Tokens sorted by how much of themselves trades each day. Bar = share of tokens, label = the market cap standing behind that door.</p>
+    <div id="tierBars"></div>
+  </section>
+
+  <section id="findings">
+    <h2>What the data says</h2>
+    <p class="sub">Computed from the snapshot at your current slider settings — not hand-written. Refetch tomorrow and the story rewrites itself.</p>
+    <div class="cards" id="findingCards"></div>
+    <div class="actions">
+      <button id="downloadReport" class="primary">Download this audit as a report (.md)</button>
+      <button id="copyThread">Copy the 6-post thread</button>
+      <span id="copyNote" role="status"></span>
+    </div>
+  </section>
+
+  <section id="map">
+    <h2>The map: size is not liquidity</h2>
+    <p class="sub">Each dot is a Solana-native token. Right = bigger market cap. Up = wider exit door. The dangerous quadrant is bottom-right: big, and nobody trading. Click a dot to audit it.</p>
+    <div class="chartWrap"><canvas id="scatter" width="1160" height="520"></canvas><div id="tip"></div></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section id="board">
+    <h2>The board</h2>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search token, symbol or mint address…" aria-label="Search tokens">
+      <select id="tierFilter" aria-label="Filter by tier"><option value="">All doors</option></select>
+      <select id="sort" aria-label="Sort tokens">
+        <option value="marketCap">Largest market cap</option>
+        <option value="score">Best Exit Score</option>
+        <option value="paperUsd">Most paper dollars</option>
+        <option value="doorWidth">Widest door</option>
+        <option value="narrow">Narrowest door (big tokens)</option>
+        <option value="daysToExitPosition">Slowest exit for your position</option>
+        <option value="dilution">Worst dilution overhang</option>
+      </select>
+      <label class="check"><input type="checkbox" id="nativeOnly" checked> Solana-native only</label>
+      <span id="rowCount"></span>
+    </div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr>
+          <th>Token</th><th class="n">Market cap</th><th class="n">24h volume</th><th class="n">Door / day</th>
+          <th>Door</th><th class="n">Paper</th><th class="n">Your exit</th><th class="n">FDV ÷ cap</th><th class="n">7d</th><th class="n">Score</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button id="more">Show more</button>
+  </section>
+
+  <section id="method">
+    <h2>Method, in the open</h2>
+    <div class="cols">
+      <div>
+        <h3>The universe</h3>
+        <p id="universeText"></p>
+        <h3>The model</h3>
+        <p><code>door width = 24h volume ÷ market cap</code><br>
+        <code>exit capacity = 24h volume × participation × days</code><br>
+        <code>paper = market cap − min(market cap, exit capacity)</code></p>
+        <p>Exit Score (0–100) = door width 50 + absolute volume 30 + dilution 20, log-scaled, because liquidity spans six orders of magnitude and a linear score would just be a market-cap ranking in a costume.</p>
+        <h3>Solana, meaningfully</h3>
+        <p>The universe is defined by Solana mint addresses from CoinGecko's platform data, every token links to its mint on Solscan, and SOL itself is kept as the benchmark door. With a CoinGecko API key the same adapter enriches each mint with real DEX pool depth from the onchain endpoints (<code>/onchain/networks/solana/tokens/{mint}/pools</code>).</p>
+      </div>
+      <div>
+        <h3>What this cannot see</h3>
+        <ul id="caveats"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside id="drawer" aria-live="polite"></aside>
+
+<footer>
+  <p><strong>Data powered by <a href="https://www.coingecko.com?utm_source=exitdoor&amp;utm_medium=referral" rel="noopener">CoinGecko</a></strong> · <span id="footStamp"></span> · Built for the Long Tail hackathon (CoinGecko API × Superteam, Solana). Not affiliated with or endorsed by CoinGecko. A liquidity audit, not investment advice.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

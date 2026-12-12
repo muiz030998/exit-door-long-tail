@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+.DS_Store
+# Raw CoinGecko responses are a local cache; the distilled snapshot in
+# data/snapshot.json IS committed on purpose, so judges can audit every number.
+data/raw/
+# Internal planning notes, not part of the submission
+CHECKLIST-ARIANA.md
