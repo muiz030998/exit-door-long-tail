@@ -108,7 +108,7 @@ them as "trapped" and be wrong in the most quotable possible way. EXIT DOOR flag
 them in the snapshot, keeps them out of the audit, and says why on screen.
 
 Calls are paced, checkpoint-cached per response, and back off on 429; the
-distilled snapshot is committed (`data/snapshot.json`) so every number on screen
+distilled snapshot is committed in parts (`data/snapshot.part*.json`; reassemble with `cat data/snapshot.part*.json > data/snapshot.json`) so every number on screen
 can be audited offline, with its timestamp printed everywhere. Attribution
 follows the CoinGecko attribution guide: **Data powered by
 [CoinGecko](https://www.coingecko.com?utm_source=exitdoor&utm_medium=referral)**,
