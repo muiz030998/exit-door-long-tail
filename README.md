@@ -10,7 +10,7 @@ prints the number a holder actually feels:
 > **How much of this market cap could actually be sold — and how long would
 > *my* position take to get out?**
 
-![EXIT DOOR dashboard](screenshots/1-hero.png)
+![EXIT DOOR dashboard](1-hero.png)
 
 ### The snapshot in this repo (11 Dec 2026, 17:32 UTC, CoinGecko keyless API)
 
@@ -57,8 +57,9 @@ rescue the long tail. Drag the sliders and check.
 - **Zero dependencies.** Node ≥18 standard library and vanilla browser JS. No
   build toolchain, no CDN, no API key in the browser. It works from `file://`.
 
-![The map: size is not liquidity](screenshots/2-map.png)
-![One token, audited](screenshots/3-token.png)
+![The map: size is not liquidity](2-map.png)
+![One token, audited](3-token.png)
+![Computed findings](4-findings.png)
 
 ## Run it (60 seconds, no key)
 
